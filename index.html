@@ -9,11 +9,11 @@
     :root{
       --bg: #f3fbf6;
       --card: #ffffff;
-      --text: #0f172a;
+      --text: #111827;
       --muted:#475569;
 
-      --green:#0f766e;        /* theme */
-      --green2:#16a34a;       /* accent */
+      --green:#0f766e;
+      --green2:#16a34a;
       --border:#d1fae5;
       --shadow: 0 12px 35px rgba(2, 44, 34, .10);
     }
@@ -25,6 +25,53 @@
       color:var(--text);
     }
 
+    /* ===== Top Bar ===== */
+    .topbar{
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: linear-gradient(135deg, var(--green) 0%, var(--green2) 100%);
+      border-bottom: 1px solid rgba(255,255,255,.18);
+    }
+    .topbarInner{
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 10px 16px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap: 12px;
+    }
+    .brand{ display:flex; align-items:center; gap:10px; min-width: 0; }
+    .brand img{
+      height: 34px;
+      width: auto;
+      border-radius: 8px;
+      background: rgba(255,255,255,.12);
+      padding: 4px;
+    }
+    .brand .brandText{
+      color: #ffffff;
+      font-weight: 900;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .fbBtn{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: rgba(255,255,255,.14);
+      border: 1px solid rgba(255,255,255,.20);
+      text-decoration:none;
+      color:#fff;
+      font-size: 20px;
+      font-weight: 900;
+    }
+
     .wrap{ max-width: 1020px; margin:0 auto; padding: 18px; }
     .hero{
       border: 1px solid var(--border);
@@ -32,15 +79,26 @@
       padding: 18px;
       background: linear-gradient(135deg, #ffffff 0%, #eafff3 55%, #e9fff7 100%);
       box-shadow: var(--shadow);
+      margin-top: 14px;
     }
     .title{
       margin: 0 0 6px;
       font-size: 22px;
       font-weight: 900;
       color: #064e3b;
-      letter-spacing: .2px;
     }
     .subtitle{ margin:0; color: var(--muted); line-height: 1.55; }
+
+    .tagRow{ display:flex; flex-wrap:wrap; gap:10px; margin-top:10px; }
+    .tag{
+      display:inline-block;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background:#ecfdf5;
+      border: 1px solid var(--border);
+      font-weight: 900;
+      color:#065f46;
+    }
 
     .grid{
       display:grid;
@@ -58,17 +116,6 @@
       box-shadow: var(--shadow);
     }
 
-    .tagRow{ display:flex; flex-wrap:wrap; gap:10px; margin-top:10px; }
-    .tag{
-      display:inline-block;
-      padding: 6px 10px;
-      border-radius: 999px;
-      background: #ecfdf5;
-      border: 1px solid var(--border);
-      font-weight: 800;
-      color:#065f46;
-    }
-
     .canvasWrap{ display:flex; flex-direction:column; gap: 10px; align-items:center; }
     canvas{
       width: 100%;
@@ -78,6 +125,7 @@
       border: 1px solid var(--border);
       background:#fff;
       touch-action: none;
+      cursor: pointer;
     }
 
     .row{ display:flex; gap: 10px; flex-wrap:wrap; align-items:center; justify-content:center; }
@@ -116,14 +164,42 @@
       border:1px solid #fecaca;
       background:#fff1f2;
       color:#9f1239;
-      font-weight: 800;
+      font-weight: 900;
       display:none;
     }
 
-    .footer{
-      margin-top: 18px;
-      text-align:center;
+    /* ===== Frame picker ===== */
+    .pickerTitle{
+      margin: 0 0 10px;
+      font-weight: 900;
+      color:#064e3b;
     }
+    .frames{
+      display:grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+    @media (max-width: 420px){
+      .frames{ grid-template-columns: repeat(2, 1fr); }
+    }
+    .frameBtn{
+      border-radius: 14px;
+      border: 2px solid transparent;
+      background:#fff;
+      padding: 8px;
+      cursor:pointer;
+      box-shadow: 0 8px 20px rgba(2,44,34,.08);
+    }
+    .frameBtn.active{
+      border-color: var(--green2);
+    }
+    .frameBtn img{
+      width:100%;
+      border-radius: 10px;
+      display:block;
+    }
+
+    .footer{ margin-top: 18px; text-align:center; }
     .footer img{
       max-width: 100%;
       border-radius: 16px;
@@ -134,10 +210,23 @@
 </head>
 
 <body>
+  <div class="topbar">
+    <div class="topbarInner">
+      <div class="brand">
+        <img src="logo.png" alt="Logo">
+        <!-- ✅ TOP BAR TEXT UPDATED -->
+        <div class="brandText">ইমরান হোসেন | ঢাকা-২ | গণভোটের প্রার্থী</div>
+      </div>
+
+      <a class="fbBtn" href="https://www.facebook.com/profile.php?id=61578074936756" target="_blank" aria-label="Facebook">f</a>
+    </div>
+  </div>
+
   <div class="wrap">
     <div class="hero">
-      <p class="title">হ্যাঁ তে সিল দিন imranncp</p>
-      <p class="subtitle">ছবি আপলোড করুন → ফ্রেমের ভেতর সেট করুন (ড্র্যাগ/জুম) → <b>ডাউনলোড</b> করুন।</p>
+      <!-- ✅ HERO HEADLINE UPDATED -->
+      <p class="title">হ্যাঁ তে সিল দিন</p>
+      <p class="subtitle">ফ্রেম নির্বাচন করুন → ছবি আপলোড করুন → ফ্রেমের ভেতর সেট করুন (ড্র্যাগ/জুম) → <b>ডাউনলোড</b> করুন।</p>
       <div class="tagRow">
         <span class="tag">#নতুন_চোখে_বাংলাদেশ</span>
         <span class="tag">#হ্যাঁ</span>
@@ -148,38 +237,38 @@
     <div class="grid">
       <div class="card">
         <div class="canvasWrap">
-          <canvas id="c" width="1200" height="1200" aria-label="Preview"></canvas>
+          <canvas id="c" width="1200" height="1200" aria-label="Preview" title="ফ্রেমে ক্লিক করলে ছবি আপলোড হবে"></canvas>
 
           <div class="row">
             <label for="zoom">জুম</label>
-            <input id="zoom" type="range" min="0.5" max="3" step="0.01" value="1" />
+            <input id="zoom" type="range" min="1" max="3" step="0.01" value="1" />
             <button class="btn secondary" id="reset" type="button">Reset</button>
             <button class="btn" id="download" type="button" disabled>ডাউনলোড</button>
           </div>
 
           <div id="warn" class="warn"></div>
-
-          <p class="hint">🖐️ ছবি ধরে টেনে বসান। মোবাইলে এক আঙুলে টানুন, আর জুম স্লাইডার দিয়ে বড়/ছোট করুন।</p>
+          <p class="hint">✅ ফ্রেমে (বক্সে) ক্লিক করলেই ছবি আপলোড অপশন আসবে।</p>
         </div>
       </div>
 
       <div class="card">
+        <p class="pickerTitle">ফ্রেম নির্বাচন করুন (৪টি)</p>
+        <div class="frames" id="frames"></div>
+
+        <div style="height:14px"></div>
+
         <label>আপনার ছবি (JPG/PNG)</label>
         <input id="photo" type="file" accept="image/*" />
+        <p class="hint">⬆️ বা উপরের ফ্রেম বক্সে ক্লিক করলেও ছবি আপলোড হবে।</p>
 
         <div style="height:12px"></div>
 
         <label>ঐচ্ছিক: নিজের ফ্রেম আপলোড (PNG)</label>
-        <input id="frame" type="file" accept="image/png" />
-        <p class="hint">ফাইল না দিলে ডিফল্টভাবে একই ফোল্ডারের <b>frame.png</b> ব্যবহার হবে।</p>
-
-        <p class="hint">
-          ⚠️ যদি “ডাউনলোড” কাজ না করে: <b>frame.png</b> ফাইলটা ঠিক নামে আছে কিনা এবং index.html-এর একই ফোল্ডারে আছে কিনা দেখুন।
-        </p>
+        <input id="frameUpload" type="file" accept="image/png" />
+        <p class="hint">এখান থেকে চাইলে নিজের ফ্রেম আপলোড করে ব্যবহার করতে পারবেন।</p>
       </div>
     </div>
 
-    <!-- Footer image -->
     <div class="footer">
       <img src="footer.png" alt="Campaign footer">
     </div>
@@ -190,31 +279,28 @@
   const ctx = canvas.getContext('2d');
 
   const photoInput = document.getElementById('photo');
-  const frameInput = document.getElementById('frame');
+  const frameUploadInput = document.getElementById('frameUpload');
   const zoomEl = document.getElementById('zoom');
   const resetBtn = document.getElementById('reset');
   const downloadBtn = document.getElementById('download');
   const warnEl = document.getElementById('warn');
+  const framesEl = document.getElementById('frames');
+
+  const FRAME_FILES = ["frame1.png","frame2.png","frame3.png","frame4.png"];
 
   const state = {
     userImg: null,
     frameImg: null,
-    scale: 1,
-    offsetX: 0,
-    offsetY: 0,
+    zoom: 1,
+    panX: 0,
+    panY: 0,
     dragging: false,
     lastX: 0,
     lastY: 0,
   };
 
-  function showWarn(msg){
-    warnEl.style.display = 'block';
-    warnEl.textContent = msg;
-  }
-  function hideWarn(){
-    warnEl.style.display = 'none';
-    warnEl.textContent = '';
-  }
+  function showWarn(msg){ warnEl.style.display='block'; warnEl.textContent=msg; }
+  function hideWarn(){ warnEl.style.display='none'; warnEl.textContent=''; }
 
   function loadImageFromFile(file) {
     return new Promise((resolve, reject) => {
@@ -224,79 +310,68 @@
       img.src = URL.createObjectURL(file);
     });
   }
-
-  function loadDefaultFrame() {
+  function loadImageFromUrl(url){
     return new Promise((resolve, reject) => {
       const img = new Image();
       img.onload = () => resolve(img);
       img.onerror = reject;
-      img.src = 'frame.png'; // must be in same folder
+      img.src = url;
     });
   }
 
-  function fitInitial() {
+  function clampPan() {
     if (!state.userImg) return;
-
     const cw = canvas.width, ch = canvas.height;
     const iw = state.userImg.width, ih = state.userImg.height;
 
-    // cover fit so no empty gap
-    const coverScale = Math.max(cw / iw, ch / ih);
-    state.scale = coverScale;
+    const cover = Math.max(cw / iw, ch / ih);
+    const scale = cover * state.zoom;
+    const w = iw * scale, h = ih * scale;
 
-    // slider value sync (clamped)
-    const min = parseFloat(zoomEl.min), max = parseFloat(zoomEl.max);
-    zoomEl.value = Math.min(max, Math.max(min, coverScale));
+    const maxX = Math.max(0, (w - cw) / 2);
+    const maxY = Math.max(0, (h - ch) / 2);
 
-    state.offsetX = (cw - iw * state.scale) / 2;
-    state.offsetY = (ch - ih * state.scale) / 2;
+    state.panX = Math.max(-maxX, Math.min(maxX, state.panX));
+    state.panY = Math.max(-maxY, Math.min(maxY, state.panY));
   }
 
-  function clamp() {
-    if (!state.userImg) return;
-
+  function draw(){
     const cw = canvas.width, ch = canvas.height;
-    const iw = state.userImg.width, ih = state.userImg.height;
-    const sw = iw * state.scale, sh = ih * state.scale;
+    ctx.clearRect(0,0,cw,ch);
+    ctx.fillStyle="#fff";
+    ctx.fillRect(0,0,cw,ch);
 
-    const minX = cw - sw;
-    const minY = ch - sh;
-
-    state.offsetX = Math.min(0, Math.max(minX, state.offsetX));
-    state.offsetY = Math.min(0, Math.max(minY, state.offsetY));
-  }
-
-  function draw() {
-    const cw = canvas.width, ch = canvas.height;
-    ctx.clearRect(0, 0, cw, ch);
-
-    // base
-    ctx.fillStyle = "#ffffff";
-    ctx.fillRect(0, 0, cw, ch);
-
-    if (state.userImg) {
+    if(state.userImg){
       const iw = state.userImg.width, ih = state.userImg.height;
-      ctx.drawImage(state.userImg, state.offsetX, state.offsetY, iw * state.scale, ih * state.scale);
-    } else {
-      ctx.fillStyle = "#064e3b";
-      ctx.font = "900 52px system-ui";
-      ctx.textAlign = "center";
-      ctx.fillText("ছবি আপলোড করুন", cw/2, ch/2 - 12);
-      ctx.fillStyle = "#475569";
-      ctx.font = "500 28px system-ui";
-      ctx.fillText("তারপর ড্র্যাগ/জুম করে সেট করুন", cw/2, ch/2 + 44);
+      const cover = Math.max(cw/iw, ch/ih);
+      const scale = cover * state.zoom;
+
+      const w = iw * scale, h = ih * scale;
+      const x = (cw - w)/2 + state.panX;
+      const y = (ch - h)/2 + state.panY;
+
+      ctx.drawImage(state.userImg, x, y, w, h);
+    }else{
+      ctx.fillStyle="#064e3b";
+      ctx.font="900 52px system-ui";
+      ctx.textAlign="center";
+      ctx.fillText("ফ্রেমে ইমেজ আপলোড করুন", cw/2, ch/2 - 12);
+      ctx.fillStyle="#475569";
+      ctx.font="600 26px system-ui";
+      ctx.fillText("এখানে ক্লিক করুন", cw/2, ch/2 + 44);
     }
 
-    // frame overlay
-    if (state.frameImg) {
+    if(state.frameImg){
       ctx.drawImage(state.frameImg, 0, 0, cw, ch);
     }
 
-    // enable download only when ready
     downloadBtn.disabled = !(state.userImg && state.frameImg);
   }
 
-  // pointer drag
+  // Click canvas to upload photo
+  canvas.addEventListener('click', () => photoInput.click());
+
+  // Optional drag to reposition
   canvas.addEventListener('pointerdown', (e) => {
     if (!state.userImg) return;
     state.dragging = true;
@@ -304,10 +379,8 @@
     state.lastY = e.clientY;
     canvas.setPointerCapture(e.pointerId);
   });
-
   canvas.addEventListener('pointermove', (e) => {
     if (!state.dragging) return;
-
     const rect = canvas.getBoundingClientRect();
     const sx = canvas.width / rect.width;
     const sy = canvas.height / rect.height;
@@ -318,99 +391,108 @@
     state.lastX = e.clientX;
     state.lastY = e.clientY;
 
-    state.offsetX += dx;
-    state.offsetY += dy;
+    state.panX += dx;
+    state.panY += dy;
 
-    clamp();
+    clampPan();
     draw();
   });
-
-  canvas.addEventListener('pointerup', () => { state.dragging = false; });
-  canvas.addEventListener('pointercancel', () => { state.dragging = false; });
+  canvas.addEventListener('pointerup', () => state.dragging=false);
+  canvas.addEventListener('pointercancel', () => state.dragging=false);
 
   zoomEl.addEventListener('input', () => {
     if (!state.userImg) return;
-
-    const newScale = parseFloat(zoomEl.value);
-    const cx = canvas.width / 2;
-    const cy = canvas.height / 2;
-
-    const prevScale = state.scale;
-    const prevX = state.offsetX, prevY = state.offsetY;
-
-    // keep canvas center stable
-    const px = (cx - prevX) / prevScale;
-    const py = (cy - prevY) / prevScale;
-
-    state.scale = newScale;
-    state.offsetX = cx - px * state.scale;
-    state.offsetY = cy - py * state.scale;
-
-    clamp();
+    state.zoom = parseFloat(zoomEl.value);
+    clampPan();
     draw();
   });
 
   resetBtn.addEventListener('click', () => {
     if (!state.userImg) return;
-    fitInitial();
-    clamp();
+    state.zoom = 1;
+    zoomEl.value = 1;
+    state.panX = 0;
+    state.panY = 0;
     draw();
   });
 
-  // ✅ More reliable download
-  downloadBtn.addEventListener('click', async () => {
-    try {
-      hideWarn();
-      if (!state.userImg || !state.frameImg) return;
-
-      canvas.toBlob((blob) => {
-        if (!blob) {
-          showWarn("ডাউনলোড তৈরি করা যায়নি। আবার চেষ্টা করুন।");
-          return;
-        }
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'framed-photo.png';
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        URL.revokeObjectURL(url);
-      }, 'image/png');
-    } catch (e) {
-      showWarn("ডাউনলোডে সমস্যা হচ্ছে। নিশ্চিত করুন frame.png ও index.html একই ফোল্ডারে আছে।");
-    }
+  downloadBtn.addEventListener('click', () => {
+    canvas.toBlob((blob) => {
+      if(!blob){ showWarn("ডাউনলোড তৈরি করা যায়নি। আবার চেষ্টা করুন।"); return; }
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'framed-photo.png';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }, 'image/png');
   });
 
   photoInput.addEventListener('change', async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
-
     hideWarn();
     state.userImg = await loadImageFromFile(file);
-    fitInitial();
-    clamp();
+    state.zoom = 1;
+    zoomEl.value = 1;
+    state.panX = 0;
+    state.panY = 0;
+    clampPan();
     draw();
   });
 
-  frameInput.addEventListener('change', async (e) => {
+  // Let user upload their own frame
+  frameUploadInput.addEventListener('change', async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
-
     hideWarn();
     state.frameImg = await loadImageFromFile(file);
+    setActiveFrameButton(-1); // no preset active
     draw();
   });
 
-  // init
-  (async function init(){
-    try {
-      state.frameImg = await loadDefaultFrame();
-    } catch (err) {
-      // If frame.png missing
-      showWarn("frame.png পাওয়া যায়নি। একই ফোল্ডারে frame.png দিন অথবা 'নিজের ফ্রেম আপলোড' দিয়ে ফ্রেম দিন।");
+  function setActiveFrameButton(idx){
+    [...framesEl.querySelectorAll('.frameBtn')].forEach((b,i)=>{
+      b.classList.toggle('active', i===idx);
+    });
+  }
+
+  async function initFrames(){
+    framesEl.innerHTML = "";
+    for(let i=0;i<FRAME_FILES.length;i++){
+      const file = FRAME_FILES[i];
+      const btn = document.createElement('button');
+      btn.type="button";
+      btn.className="frameBtn" + (i===0 ? " active" : "");
+      btn.innerHTML = `<img src="${file}" alt="Frame ${i+1}">`;
+
+      btn.addEventListener('click', async () => {
+        hideWarn();
+        try{
+          state.frameImg = await loadImageFromUrl(file);
+          setActiveFrameButton(i);
+          draw();
+        }catch(e){
+          showWarn(file + " পাওয়া যায়নি। ফাইলটা ঠিক নামে আছে কিনা দেখুন।");
+        }
+      });
+
+      framesEl.appendChild(btn);
+    }
+
+    // load default (frame1)
+    try{
+      state.frameImg = await loadImageFromUrl(FRAME_FILES[0]);
+    }catch(e){
+      showWarn("frame1.png পাওয়া যায়নি। একই ফোল্ডারে frame1.png দিন।");
       state.frameImg = null;
     }
+  }
+
+  (async function init(){
+    await initFrames();
     draw();
   })();
 </script>
