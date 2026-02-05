@@ -125,8 +125,9 @@
       border: 1px solid var(--border);
       background:#fff;
       touch-action: none;
-      cursor: pointer;
+      cursor: grab;
     }
+    canvas:active{ cursor: grabbing; }
 
     .row{ display:flex; gap: 10px; flex-wrap:wrap; align-items:center; justify-content:center; }
     .btn{
@@ -214,7 +215,6 @@
     <div class="topbarInner">
       <div class="brand">
         <img src="logo.png" alt="Logo">
-        <!-- ✅ TOP BAR TEXT UPDATED -->
         <div class="brandText">ইমরান হোসেন | ঢাকা-২ | গণভোটের প্রার্থী</div>
       </div>
 
@@ -224,7 +224,6 @@
 
   <div class="wrap">
     <div class="hero">
-      <!-- ✅ HERO HEADLINE UPDATED -->
       <p class="title">হ্যাঁ তে সিল দিন</p>
       <p class="subtitle">ফ্রেম নির্বাচন করুন → ছবি আপলোড করুন → ফ্রেমের ভেতর সেট করুন (ড্র্যাগ/জুম) → <b>ডাউনলোড</b> করুন।</p>
       <div class="tagRow">
@@ -241,13 +240,14 @@
 
           <div class="row">
             <label for="zoom">জুম</label>
-            <input id="zoom" type="range" min="1" max="3" step="0.01" value="1" />
+            <!-- ✅ Zoom range upgraded -->
+            <input id="zoom" type="range" min="0.2" max="8" step="0.01" value="1" />
             <button class="btn secondary" id="reset" type="button">Reset</button>
             <button class="btn" id="download" type="button" disabled>ডাউনলোড</button>
           </div>
 
           <div id="warn" class="warn"></div>
-          <p class="hint">✅ ফ্রেমে (বক্সে) ক্লিক করলেই ছবি আপলোড অপশন আসবে।</p>
+          <p class="hint">✅ ফ্রেমে (বক্সে) ক্লিক করলেই ছবি আপলোড অপশন আসবে। (মাউস হুইল দিয়েও জুম করা যাবে)</p>
         </div>
       </div>
 
@@ -288,12 +288,19 @@
 
   const FRAME_FILES = ["frame1.png","frame2.png","frame3.png","frame4.png"];
 
+  // ✅ Upgraded zoom limits
+  const ZOOM_MIN = parseFloat(zoomEl.min);   // 0.2
+  const ZOOM_MAX = parseFloat(zoomEl.max);   // 8
+
   const state = {
     userImg: null,
     frameImg: null,
     zoom: 1,
+
+    // pan in "canvas px"
     panX: 0,
     panY: 0,
+
     dragging: false,
     lastX: 0,
     lastY: 0,
@@ -319,20 +326,83 @@
     });
   }
 
-  function clampPan() {
+  // ====== Helpers for upgraded zoom (centered) ======
+  function getCoverScale() {
+    if (!state.userImg) return 1;
+    const cw = canvas.width, ch = canvas.height;
+    const iw = state.userImg.width, ih = state.userImg.height;
+    return Math.max(cw / iw, ch / ih);
+  }
+
+  // Soft clamp so you can drag all directions even when zoomed out.
+  // Keeps image roughly near the canvas (but not hard-locked).
+  function softClampPan() {
     if (!state.userImg) return;
+
     const cw = canvas.width, ch = canvas.height;
     const iw = state.userImg.width, ih = state.userImg.height;
 
-    const cover = Math.max(cw / iw, ch / ih);
+    const cover = getCoverScale();
     const scale = cover * state.zoom;
+
     const w = iw * scale, h = ih * scale;
 
-    const maxX = Math.max(0, (w - cw) / 2);
-    const maxY = Math.max(0, (h - ch) / 2);
+    // If image smaller than canvas, allow extra roaming
+    // If bigger, also allow more than just strict bounds
+    const roamX = cw * 0.60;   // tweak for "all direction" feel
+    const roamY = ch * 0.60;
+
+    const strictMaxX = Math.max(0, (w - cw) / 2);
+    const strictMaxY = Math.max(0, (h - ch) / 2);
+
+    const maxX = strictMaxX + roamX;
+    const maxY = strictMaxY + roamY;
 
     state.panX = Math.max(-maxX, Math.min(maxX, state.panX));
     state.panY = Math.max(-maxY, Math.min(maxY, state.panY));
+  }
+
+  // ✅ Zoom to center: adjust pan so zoom happens around canvas center
+  function setZoomCentered(newZoom) {
+    if (!state.userImg) return;
+
+    const cw = canvas.width, ch = canvas.height;
+    const cx = cw / 2;
+    const cy = ch / 2;
+
+    const cover = getCoverScale();
+
+    // current
+    const s0 = cover * state.zoom;
+    // new
+    const z = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, newZoom));
+    const s1 = cover * z;
+
+    // Convert "canvas center" to image-space point before zoom
+    // We render image at:
+    // x = (cw - iw*s)/2 + panX, y = (ch - ih*s)/2 + panY
+    // So: canvasPoint = base + pan + imagePoint*s
+    // => imagePoint = (canvasPoint - base - pan) / s
+    const iw = state.userImg.width, ih = state.userImg.height;
+
+    const baseX0 = (cw - iw * s0) / 2;
+    const baseY0 = (ch - ih * s0) / 2;
+
+    const imgPX = (cx - baseX0 - state.panX) / s0;
+    const imgPY = (cy - baseY0 - state.panY) / s0;
+
+    // After zoom, we want that SAME image point to stay under canvas center
+    const baseX1 = (cw - iw * s1) / 2;
+    const baseY1 = (ch - ih * s1) / 2;
+
+    state.panX = cx - baseX1 - imgPX * s1;
+    state.panY = cy - baseY1 - imgPY * s1;
+
+    state.zoom = z;
+    zoomEl.value = z;
+
+    softClampPan();
+    draw();
   }
 
   function draw(){
@@ -343,7 +413,7 @@
 
     if(state.userImg){
       const iw = state.userImg.width, ih = state.userImg.height;
-      const cover = Math.max(cw/iw, ch/ih);
+      const cover = getCoverScale();
       const scale = cover * state.zoom;
 
       const w = iw * scale, h = ih * scale;
@@ -371,7 +441,7 @@
   // Click canvas to upload photo
   canvas.addEventListener('click', () => photoInput.click());
 
-  // Optional drag to reposition
+  // ✅ Drag (all directions)
   canvas.addEventListener('pointerdown', (e) => {
     if (!state.userImg) return;
     state.dragging = true;
@@ -381,6 +451,7 @@
   });
   canvas.addEventListener('pointermove', (e) => {
     if (!state.dragging) return;
+
     const rect = canvas.getBoundingClientRect();
     const sx = canvas.width / rect.width;
     const sy = canvas.height / rect.height;
@@ -394,18 +465,30 @@
     state.panX += dx;
     state.panY += dy;
 
-    clampPan();
+    softClampPan();
     draw();
   });
   canvas.addEventListener('pointerup', () => state.dragging=false);
   canvas.addEventListener('pointercancel', () => state.dragging=false);
 
+  // ✅ Slider zoom (centered)
   zoomEl.addEventListener('input', () => {
     if (!state.userImg) return;
-    state.zoom = parseFloat(zoomEl.value);
-    clampPan();
-    draw();
+    setZoomCentered(parseFloat(zoomEl.value));
   });
+
+  // ✅ Mouse wheel / trackpad zoom (centered)
+  canvas.addEventListener('wheel', (e) => {
+    if (!state.userImg) return;
+    e.preventDefault();
+
+    // wheel delta to zoom factor
+    const delta = e.deltaY;
+    const factor = Math.exp(-delta * 0.0018); // smooth
+    const next = state.zoom * factor;
+
+    setZoomCentered(next);
+  }, { passive: false });
 
   resetBtn.addEventListener('click', () => {
     if (!state.userImg) return;
@@ -413,6 +496,7 @@
     zoomEl.value = 1;
     state.panX = 0;
     state.panY = 0;
+    softClampPan();
     draw();
   });
 
@@ -434,12 +518,16 @@
     const file = e.target.files?.[0];
     if (!file) return;
     hideWarn();
+
     state.userImg = await loadImageFromFile(file);
+
+    // reset view nicely
     state.zoom = 1;
     zoomEl.value = 1;
     state.panX = 0;
     state.panY = 0;
-    clampPan();
+
+    softClampPan();
     draw();
   });
 
